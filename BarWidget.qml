@@ -98,6 +98,10 @@ BarWidget {
     anchors.fill: parent
     bar: root.bar
     text: "\u{F0431}"
+    // Fills the bar's thickness on either axis: the width of a left or right
+    // bar, the height of a top or bottom one. The other side fits the icon.
+    fixedWidth: root.vertical ? root.barSize : -1
+    fixedHeight: root.vertical ? -1 : root.barSize
     tooltipText: strings.t("title")
     onPressed: root.popupOpen ? root.close() : root.popupOpen = true
   }
