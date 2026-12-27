@@ -15,6 +15,10 @@ See every Omarchy shell plugin in one place: the ones you installed and the buil
 - **Protected entries:** the bar, menu, lock screen, tray, password prompt and the manager itself are marked *system*, so you cannot lock yourself out from here.
 - **Follows your theme**, in English or German.
 
+## Requirements
+
+Omarchy 4.6 (tested on 4.6.3). No extra packages: it uses only the Omarchy shell and its `omarchy-plugin-*` commands.
+
 ## Install
 
 ```bash

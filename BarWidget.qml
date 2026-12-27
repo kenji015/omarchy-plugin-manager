@@ -1,6 +1,7 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import Quickshell.Io
-import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 
@@ -49,6 +50,8 @@ BarWidget {
   function countFor(group) { return matches.filter(function(e) { return e.group === group }).length }
 
   function close() { popupOpen = false; armedId = "" }
+  // The panel must not stay up over a window that went fullscreen.
+  onUnderFullscreenChanged: if (underFullscreen) close()
   function refresh() { if (!lister.running) lister.running = true }
 
   // Arguments go as a list, never through a shell.
@@ -85,8 +88,8 @@ BarWidget {
   component Label: Text {
     textFormat: Text.PlainText
     color: Commons.Color.popups.text
-    font.family: Style.font.family
-    font.pixelSize: Style.font.body
+    font.family: Commons.Style.font.family
+    font.pixelSize: Commons.Style.font.body
     elide: Text.ElideRight
   }
 
@@ -106,23 +109,23 @@ BarWidget {
     owner: root
     open: root.popupOpen
     focusTarget: search
-    contentWidth: panel.fittedContentWidth(Style.space(520))
-    contentHeight: panel.fittedContentHeight(Style.space(520))
+    contentWidth: panel.fittedContentWidth(Commons.Style.space(520))
+    contentHeight: panel.fittedContentHeight(Commons.Style.space(520))
 
     Item {
       anchors.fill: parent
 
       Column {
-        id: header
+        id: head
         width: parent.width
-        spacing: Style.space(8)
+        spacing: Commons.Style.space(8)
 
-        Label { text: strings.t("title"); font.pixelSize: Style.font.subtitle; font.bold: true }
+        Label { text: strings.t("title"); font.pixelSize: Commons.Style.font.subtitle; font.bold: true }
 
         Rectangle {
           width: parent.width
-          height: search.implicitHeight + Style.space(10)
-          radius: Style.cornerRadius
+          height: search.implicitHeight + Commons.Style.space(10)
+          radius: Commons.Style.cornerRadius
           color: "transparent"
           border.width: 1
           border.color: Commons.Color.popups.border
@@ -130,10 +133,10 @@ BarWidget {
           FilterInput {
             id: search
             anchors.fill: parent
-            anchors.margins: Style.space(5)
+            anchors.margins: Commons.Style.space(5)
             color: Commons.Color.popups.text
-            font.family: Style.font.family
-            font.pixelSize: Style.font.body
+            font.family: Commons.Style.font.family
+            font.pixelSize: Commons.Style.font.body
             onTextChanged: root.query = text
             Keys.onEscapePressed: root.close()
           }
@@ -166,8 +169,8 @@ BarWidget {
 
       ListView {
         id: list
-        anchors.top: header.bottom
-        anchors.topMargin: Style.space(8)
+        anchors.top: head.bottom
+        anchors.topMargin: Commons.Style.space(8)
         anchors.bottom: parent.bottom
         width: parent.width
         clip: true
@@ -183,18 +186,18 @@ BarWidget {
           required property var modelData
           readonly property bool armed: root.armedId === modelData.pluginId
           width: list.width
-          height: Style.space(44)
+          height: Commons.Style.space(44)
 
           Column {
             anchors.left: parent.left
             anchors.right: controls.left
-            anchors.rightMargin: Style.space(8)
+            anchors.rightMargin: Commons.Style.space(8)
             anchors.verticalCenter: parent.verticalCenter
             Label { width: parent.width; text: row.modelData.name }
             Label {
               width: parent.width
               opacity: 0.55
-              font.pixelSize: Style.font.body - 2
+              font.pixelSize: Commons.Style.font.body - 2
               color: row.armed ? Commons.Color.bar.active : Commons.Color.popups.text
               text: row.armed ? strings.t("confirm") : row.modelData.pluginId + " · " + row.modelData.kinds
             }
@@ -204,7 +207,7 @@ BarWidget {
             id: controls
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            spacing: Style.space(6)
+            spacing: Commons.Style.space(6)
 
             Button {
               visible: row.armed
