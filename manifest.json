@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.kenji015.plugin-manager",
+  "name": "Plugin Manager",
+  "version": "1.0.0",
+  "author": "kenji015",
+  "license": "MIT",
+  "homepage": "https://github.com/kenji015/omarchy-plugin-manager",
+  "description": "Lists built-in and user plugins, switches them on and off and removes your own",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": { "displayName": "Plugin Manager", "description": "Manage shell plugins", "category": "System", "allowMultiple": false, "defaultSection": "right" }
+}
