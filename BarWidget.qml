@@ -106,7 +106,7 @@ BarWidget {
     owner: root
     open: root.popupOpen
     focusTarget: search
-    contentWidth: panel.fittedContentWidth(Style.space(420))
+    contentWidth: panel.fittedContentWidth(Style.space(520))
     contentHeight: panel.fittedContentHeight(Style.space(520))
 
     Item {
@@ -206,15 +206,6 @@ BarWidget {
             anchors.verticalCenter: parent.verticalCenter
             spacing: Style.space(6)
 
-            PanelActionButton {
-              visible: row.modelData.own && !row.modelData.locked && !row.armed
-              anchors.verticalCenter: parent.verticalCenter
-              iconText: "\u{F01B4}"
-              tooltipText: strings.t("remove")
-              foreground: Commons.Color.popups.text
-              hoverColor: Commons.Color.bar.active
-              onClicked: root.armedId = row.modelData.pluginId
-            }
             Button {
               visible: row.armed
               anchors.verticalCenter: parent.verticalCenter
@@ -248,6 +239,22 @@ BarWidget {
               busy: action.running
               foreground: Commons.Color.popups.text
               onToggled: root.act([row.modelData.on ? "omarchy-plugin-disable" : "omarchy-plugin-enable", row.modelData.pluginId])
+            }
+            // Always takes its room, so the switches line up with and without it.
+            Item {
+              visible: !row.armed
+              anchors.verticalCenter: parent.verticalCenter
+              width: bin.implicitWidth
+              height: bin.implicitHeight
+              PanelActionButton {
+                id: bin
+                visible: row.modelData.own && !row.modelData.locked
+                iconText: "\u{F01B4}"
+                tooltipText: strings.t("remove")
+                foreground: Commons.Color.popups.text
+                hoverColor: Commons.Color.bar.active
+                onClicked: root.armedId = row.modelData.pluginId
+              }
             }
           }
         }
