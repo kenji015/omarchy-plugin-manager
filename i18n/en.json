@@ -1,1 +1,1 @@
-{ "title": "Plugins", "search": "Search…", "own": "Installed by you", "builtin": "Built-in", "protected": "system", "remove": "Remove", "confirm": "Click again to delete", "empty": "No matching plugins" }
+{"title": "Plugins", "search": "Search…", "own": "Installed by you", "builtin": "Built-in", "protected": "system", "remove": "Remove", "confirm": "Really remove?", "empty": "No matching plugins", "cancel": "Cancel"}

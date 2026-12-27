@@ -7,7 +7,7 @@ A bar widget that lists every Omarchy shell plugin, the ones you installed and t
 - Two buttons switch between the plugins you installed and the built-in ones
 - Search by name or id
 - Switch plugins on and off
-- Remove your own plugins (click the bin twice)
+- Remove your own plugins (the bin asks "Really remove?" first)
 - The bar, menu, lock screen, tray and password prompt are marked *system* and cannot be switched off here
 - English and German
 

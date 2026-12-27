@@ -82,9 +82,6 @@ BarWidget {
     }
   }
 
-  // Disarms a delete button that was not confirmed.
-  Timer { interval: 4000; running: root.armedId !== ""; onTriggered: root.armedId = "" }
-
   component Label: Text {
     textFormat: Text.PlainText
     color: Commons.Color.popups.text
@@ -210,17 +207,33 @@ BarWidget {
             spacing: Style.space(6)
 
             PanelActionButton {
-              visible: row.modelData.own && !row.modelData.locked
+              visible: row.modelData.own && !row.modelData.locked && !row.armed
               anchors.verticalCenter: parent.verticalCenter
               iconText: "\u{F01B4}"
               tooltipText: strings.t("remove")
-              foreground: row.armed ? Commons.Color.bar.active : Commons.Color.popups.text
+              foreground: Commons.Color.popups.text
               hoverColor: Commons.Color.bar.active
+              onClicked: root.armedId = row.modelData.pluginId
+            }
+            Button {
+              visible: row.armed
+              anchors.verticalCenter: parent.verticalCenter
+              text: strings.t("remove")
+              bordered: true
+              foreground: Commons.Color.bar.active
+              accent: Commons.Color.bar.active
               onClicked: {
-                if (!row.armed) { root.armedId = row.modelData.pluginId; return }
                 root.armedId = ""
                 root.act(["omarchy-plugin-remove", row.modelData.pluginId, "--yes"])
               }
+            }
+            Button {
+              visible: row.armed
+              anchors.verticalCenter: parent.verticalCenter
+              text: strings.t("cancel")
+              bordered: true
+              foreground: Commons.Color.popups.text
+              onClicked: root.armedId = ""
             }
             Label {
               visible: row.modelData.locked
@@ -229,7 +242,7 @@ BarWidget {
               text: strings.t("protected")
             }
             ToggleSwitch {
-              visible: !row.modelData.locked
+              visible: !row.modelData.locked && !row.armed
               anchors.verticalCenter: parent.verticalCenter
               checked: row.modelData.on
               busy: action.running
