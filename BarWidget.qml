@@ -15,6 +15,7 @@ BarWidget {
   function open() { popupOpen = true }
   property var plugins: []
   property string query: ""
+  property string tab: "own"
   property string armedId: ""
   property string error: ""
 
@@ -22,7 +23,8 @@ BarWidget {
   // lock screen or password prompts.
   readonly property var essential: ["omarchy.bar", "omarchy.menu", "omarchy.lock", "omarchy.polkit", "omarchy.tray", "io.github.kenji015.plugin-manager"]
 
-  readonly property var rows: {
+  // Every match of the search; the buttons count these per group.
+  readonly property var matches: {
     var q = query.toLowerCase()
     var sorted = plugins.filter(function(p) {
       return q === "" || (p.name + " " + p.id).toLowerCase().indexOf(q) !== -1
@@ -40,15 +42,11 @@ BarWidget {
       if (a.own !== b.own) return a.own ? -1 : 1
       return a.name.localeCompare(b.name)
     })
-    // A heading row in front of each group.
-    var out = []
-    sorted.forEach(function(entry, i) {
-      if (i === 0 || entry.group !== sorted[i - 1].group)
-        out.push({ header: entry.group, count: sorted.filter(function(e) { return e.group === entry.group }).length })
-      out.push(entry)
-    })
-    return out
+    return sorted
   }
+  readonly property var rows: matches.filter(function(e) { return e.group === tab })
+
+  function countFor(group) { return matches.filter(function(e) { return e.group === group }).length }
 
   function close() { popupOpen = false; armedId = "" }
   function refresh() { if (!lister.running) lister.running = true }
@@ -150,6 +148,21 @@ BarWidget {
           }
         }
 
+        ButtonGroup {
+          focusable: false
+          foreground: Commons.Color.popups.text
+          value: root.tab
+          options: ["own", "builtin"].map(function(g) {
+            return { value: g, label: strings.t(g) + " (" + root.countFor(g) + ")" }
+          })
+          onChanged: function(value) {
+            root.armedId = ""
+            root.tab = value
+            list.keptY = 0
+            list.positionViewAtBeginning()
+          }
+        }
+
         Label { visible: root.error !== ""; width: parent.width; wrapMode: Text.Wrap; color: Commons.Color.bar.active; text: root.error }
         Label { visible: root.rows.length === 0; text: strings.t("empty") }
       }
@@ -171,44 +184,33 @@ BarWidget {
         delegate: Item {
           id: row
           required property var modelData
-          readonly property bool heading: modelData.header !== undefined
-          readonly property bool armed: !heading && root.armedId === modelData.pluginId
+          readonly property bool armed: root.armedId === modelData.pluginId
           width: list.width
-          height: heading ? Style.space(30) : Style.space(44)
-
-          Label {
-            visible: row.heading
-            anchors.verticalCenter: parent.verticalCenter
-            font.bold: true
-            color: Commons.Color.accent
-            text: row.heading ? strings.t(row.modelData.header) + " (" + row.modelData.count + ")" : ""
-          }
+          height: Style.space(44)
 
           Column {
-            visible: !row.heading
             anchors.left: parent.left
             anchors.right: controls.left
             anchors.rightMargin: Style.space(8)
             anchors.verticalCenter: parent.verticalCenter
-            Label { width: parent.width; text: row.modelData.name || "" }
+            Label { width: parent.width; text: row.modelData.name }
             Label {
               width: parent.width
               opacity: 0.55
               font.pixelSize: Style.font.body - 2
               color: row.armed ? Commons.Color.bar.active : Commons.Color.popups.text
-              text: row.heading ? "" : row.armed ? strings.t("confirm") : row.modelData.pluginId + " · " + row.modelData.kinds
+              text: row.armed ? strings.t("confirm") : row.modelData.pluginId + " · " + row.modelData.kinds
             }
           }
 
           Row {
             id: controls
-            visible: !row.heading
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             spacing: Style.space(6)
 
             PanelActionButton {
-              visible: !!row.modelData.own && !row.modelData.locked
+              visible: row.modelData.own && !row.modelData.locked
               anchors.verticalCenter: parent.verticalCenter
               iconText: "\u{F01B4}"
               tooltipText: strings.t("remove")
@@ -221,7 +223,7 @@ BarWidget {
               }
             }
             Label {
-              visible: !!row.modelData.locked
+              visible: row.modelData.locked
               anchors.verticalCenter: parent.verticalCenter
               opacity: 0.5
               text: strings.t("protected")
@@ -229,7 +231,7 @@ BarWidget {
             ToggleSwitch {
               visible: !row.modelData.locked
               anchors.verticalCenter: parent.verticalCenter
-              checked: !!row.modelData.on
+              checked: row.modelData.on
               busy: action.running
               foreground: Commons.Color.popups.text
               onToggled: root.act([row.modelData.on ? "omarchy-plugin-disable" : "omarchy-plugin-enable", row.modelData.pluginId])

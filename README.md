@@ -4,6 +4,7 @@ A bar widget that lists every Omarchy shell plugin, the ones you installed and t
 
 ![Plugin Manager](preview.png)
 
+- Two buttons switch between the plugins you installed and the built-in ones
 - Search by name or id
 - Switch plugins on and off
 - Remove your own plugins (click the bin twice)
