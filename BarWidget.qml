@@ -51,6 +51,8 @@ BarWidget {
 
   function close() { popupOpen = false; armedId = "" }
   // The panel must not stay up over a window that went fullscreen.
+  // The bar only tells an installed widget that asks for it.
+  readonly property bool acceptsUnderFullscreen: true
   onUnderFullscreenChanged: if (underFullscreen) close()
   function refresh() { if (!lister.running) lister.running = true }
 
